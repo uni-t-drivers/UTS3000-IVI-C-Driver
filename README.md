@@ -25,52 +25,44 @@ Direct link to the installation package:
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `UTS3000_1.0.0.0_IVIC_x64.zip` | 749,157 B | `b5d6629a5e990d6fff8948314ade42365cf3aaa5ba19005a3d2d745345bf920c` |
-| `UTS3000_64.dll` (inside the package) | 110,080 B | `0068aff272371d0c5fdb5f81844e4bf5face6fbc6ced60478e9008294c16145e` |
+| `UTS3000_1.0.0.0_IVIC_x64.zip` | 2,164,413 B | `b135e23e9cb9cc4e1973b253819222c3bc9b66d0b39722139cea0098ee692aec` |
+| `UTS3000_1.0.0.0_IVIC_x64.exe` (single entry inside the ZIP) | 2,725,967 B | `9aeae965b127be0d380dd0d26a1ee158d9f2f0ca700a90d8e87cdcc3392e387b` |
+| `UTS3000_64.dll` (installed driver DLL) | 110,080 B | `0068aff272371d0c5fdb5f81844e4bf5face6fbc6ced60478e9008294c16145e` |
 
-The release also attaches the compliance statement (`UTS3000.pdf`, `UTS3000.txt`).
+The release also attaches the compliance statement (`UTS3000.pdf`, 127,606 B, SHA-256 `5169cfbcb6f2925cdb29380d24faf7d1534e46b62db9cbb14e359eb211dcb17a`; `UTS3000.txt`, 33,995 B, SHA-256 `91698f3a35040f3e230c1e48ef964d96581fa238bdb180d63ce9496ebf1bd73e`).
 
 ## Requirements
 
 - 64-bit Windows (Windows 7/8/10/11 64-bit). No 32-bit driver DLL or import library is provided.
 - NI-VISA 5.0 or later (64-bit `visa64.dll` / `visa64.lib`).
-- IVI Shared Components 3.0 or later (pre-installed by a valid IVI installation; not installed or removed by this driver installer).
+- IVI Shared Components 2.5 or later (pre-installed by a valid IVI installation; the installer verifies `IVISharedComponentVersion.dll` and does not install or remove IVI Shared Components or VISA).
 - Microsoft Visual C++ 2015-2022 x64 runtime (`VCRUNTIME140.dll`). On Windows 7/8 the Universal CRT (UCRT) is installed together with this redistributable; on Windows 10/11 it is part of the operating system.
 
 ## Installation
 
-1. Extract `UTS3000_1.0.0.0_IVIC_x64.zip`; the top-level folder is `UTS3000_1.0.0.0\`.
-2. Open an **administrator** PowerShell in that folder and run:
+The ZIP contains a single Inno Setup installer, `UTS3000_1.0.0.0_IVIC_x64.exe`:
 
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-UTS3000.ps1
-   # or double-click / run: install.bat
+1. Run `UTS3000_1.0.0.0_IVIC_x64.exe` as administrator (Windows shows a User Account Control prompt); follow the wizard.
+2. Silent installation (no user interaction, non-zero exit code on failure):
+
+   ```cmd
+   UTS3000_1.0.0.0_IVIC_x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="%TEMP%\UTS3000_install.log"
    ```
 
-   The installer runs in dialog mode by default (prints a summary, asks `Proceed with installation? [Y/n]`, then reports each step). Non-administrator invocations re-launch elevated through UAC; silent mode refuses with exit code 5.
+   Both modes write an ASCII English step log to `%TEMP%\UTS3000_setup.log`.
 
-3. Common options:
+3. The installer checks 64-bit Windows, locates the IVI standard root (`HKLM\SOFTWARE\IVI`, `IviStandardRootDir64` / `IviStandardRootDir`), verifies IVI Shared Components 2.5 or later, checks for an existing installation (refuses downgrades and foreign-vendor DLLs), installs the files into the standard IVI subdirectories, registers the `UTS3000` Software Module in the IVI configuration store, and registers an uninstall entry in Programs and Features. If Software Module registration fails, the installation is rolled back automatically.
+4. Uninstall from **Programs and Features** (`UTS3000 IVI-C Driver 1.0.0.0`) or run `unins000.exe` from `<IVI root>\Drivers\UTS3000\Installer` (silent: `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`). Uninstallation removes the UTS3000 files, the `Drivers\UTS3000` folder, the Software Module and the uninstall entry, while preserving IVI Shared Components and existing Driver Sessions.
 
-   ```powershell
-   # silent install with an ASCII log
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-UTS3000.ps1 -Silent -LogPath C:\Temp\uts_install.log
-   # command-line uninstall
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-UTS3000.ps1 -Silent -Uninstall
-   ```
-
-   Exit codes: `0` success, `1` failure (rolled back, no residue), `2` cancelled by user (no residue), `5` administrator rights required or UAC declined.
-
-4. Uninstall from **Programs and Features** (`UTS3000 IVI-C Driver 1.0.0.0`) or by running `uninstall.bat` / `Uninstall-UTS3000.ps1` as administrator. Uninstallation removes the UTS3000 files, the `Drivers\UTS3000` folder, the Software Module and the uninstall entry, while preserving IVI Shared Components and existing Driver Sessions.
-
-Installed files follow the standard IVI layout: `Bin\UTS3000_64.dll`, `Include\UTS3000.h`, `Lib_x64\msc\UTS3000.lib` and `Drivers\UTS3000\...` under the IVI standard root directory.
+Installed files follow the standard IVI layout under the IVI standard root: `Bin\UTS3000_64.dll`, `Include\UTS3000.h`, `Lib_x64\msc\UTS3000.lib` and `Drivers\UTS3000\...`.
 
 ## Package contents
 
-- `Install-UTS3000.ps1`, `Uninstall-UTS3000.ps1`, `install.bat`, `uninstall.bat` – installer and uninstaller
-- `Tools\UTS3000_config_reg.exe` – Software Module registration helper (IVI Configuration Server)
-- `Payload\Bin\UTS3000_64.dll` – 64-bit IVI-C driver DLL (embedded type library, TYPELIB ID 1)
-- `Payload\Include\UTS3000.h`, `Payload\Lib_x64\msc\UTS3000.lib` – public header (71 exported functions, 68 attributes) and import library
-- `Payload\Drivers\UTS3000\` – `UTS3000.chm` help, `UTS3000.fp` function panel, `UTS3000.sub` attribute information, `UTS3000AttributeInfo.html`, introduction documentation (`___Introduction to UTS3000___.html/.pdf`), `readme.txt`, compliance statement (`UTS3000.txt`, `UTS3000.pdf`, `UTS3000_Compliance.md`), `Source\` (full C source with standalone CMake build) and `Examples\`
+The single installer contains:
+
+- `Bin\UTS3000_64.dll` – 64-bit IVI-C driver DLL (embedded type library, TYPELIB ID 1)
+- `Include\UTS3000.h`, `Lib_x64\msc\UTS3000.lib` – public header (71 exported functions, 68 attributes) and import library
+- `Drivers\UTS3000\` – `UTS3000.chm` help, `UTS3000.fp` function panel, `UTS3000.sub` attribute information, `UTS3000AttributeInfo.html`, introduction documentation (`___Introduction to UTS3000___.html/.pdf`), `readme.txt`, compliance statement (`UTS3000.txt`, `UTS3000.pdf`, `UTS3000_Compliance.md`), `Source\` (full C source with standalone CMake build), `Examples\` and the `UTS3000_config_reg.exe` Software Module registration helper (installed in `Drivers\UTS3000\Installer\`)
 
 ## Compliance documentation
 
